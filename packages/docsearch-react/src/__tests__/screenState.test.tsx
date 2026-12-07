@@ -179,6 +179,15 @@ describe('ScreenState', () => {
       document.querySelector('.DocSearch-Dropdown-Container')
     ).toBeInTheDocument();
   });
+
+  it('uses currentColor for the no-results icon stroke so it inherits --docsearch-icon-color', () => {
+    const props = createProps();
+    render(<ScreenState {...props} />);
+
+    const icon = document.querySelector('.DocSearch-Screen-Icon svg');
+    expect(icon).toBeInTheDocument();
+    expect(icon).toHaveAttribute('stroke', 'currentColor');
+  });
 });
 
 describe('AskAiScreenState', () => {
