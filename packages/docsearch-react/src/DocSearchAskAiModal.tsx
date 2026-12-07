@@ -1,4 +1,3 @@
-import { createAutocomplete } from '@algolia/autocomplete-core';
 import React, { type JSX } from 'react';
 import type {
   InitialAskAiMessage,
@@ -51,6 +50,7 @@ import {
   buildAskAiActionSources,
   buildRecentConversationSources,
 } from './utils/createAskAiSources';
+import { createAutocomplete } from './utils/createAutocomplete';
 import {
   buildNoQuerySources,
   buildTypesenseQuerySources,
