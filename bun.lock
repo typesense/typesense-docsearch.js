@@ -175,7 +175,7 @@
         "typesense": "3.1.1",
         "typesense-docsearch-core": "5.0.2-4",
         "typesense-docsearch-css": "5.0.2-4",
-        "typesense-instantsearch-adapter": "3.0.0",
+        "typesense-instantsearch-adapter": "3.0.4",
         "zod": "^4.1.8",
       },
       "devDependencies": {
@@ -1611,7 +1611,7 @@
 
     "typesense-docsearch.js": ["typesense-docsearch.js@workspace:packages/docsearch-js"],
 
-    "typesense-instantsearch-adapter": ["typesense-instantsearch-adapter@3.0.0", "", { "dependencies": { "typesense": "^3.0.0-2" }, "peerDependencies": { "@babel/runtime": "^7.24.1" } }, "sha512-OSvw0SgSMYMWsDKX1bZKKsCS6jyuopbRqoNJy2nr+J4NkwnZPuioyFiiwvTBPwimuFc8+fSNwqvSAyMRius9Lw=="],
+    "typesense-instantsearch-adapter": ["typesense-instantsearch-adapter@3.0.4", "", { "dependencies": { "typesense": "3.2.0" }, "peerDependencies": { "@babel/runtime": "^7.24.1" } }, "sha512-zQvzfBsLCt1wkELxfLIwh6KtYaRHZCGl04ciSN2E7MxLf2lWdqCv1UkHWGTlueNf2gEzZCiItPPZ/ZA/e56BMQ=="],
 
     "unconfig-core": ["unconfig-core@7.5.0", "", { "dependencies": { "@quansync/fs": "^1.0.0", "quansync": "^1.0.0" } }, "sha512-Su3FauozOGP44ZmKdHy2oE6LPjk51M/TRRjHv2HNCWiDvfvCoxC2lno6jevMA91MYAdCdwP05QnWdWpSbncX/w=="],
 
@@ -1853,7 +1853,7 @@
 
     "type-is/mime-types": ["mime-types@3.0.2", "", { "dependencies": { "mime-db": "^1.54.0" } }, "sha512-Lbgzdk0h4juoQ9fCKXW4by0UJqj+nOOrI9MJ1sSj4nI8aI2eo1qmvQEie4VD1glsS250n15LsWsYtCugiStS5A=="],
 
-    "typesense-instantsearch-adapter/typesense": ["typesense@3.0.6", "", { "dependencies": { "axios": "^1.15.0", "loglevel": "^1.9.2", "tslib": "^2.8.1" }, "peerDependencies": { "@babel/runtime": "^7.23.2" } }, "sha512-d3LL1qOLS8FCRxgAOqH+uDuK+VVA+/HYI1frU9fjYVwOg68mg/dX6XTtZ4yKKAkDCasB/se5uh/ZpMdOz/uJNg=="],
+    "typesense-instantsearch-adapter/typesense": ["typesense@3.2.0", "", { "dependencies": { "axios": "^1.15.0", "loglevel": "^1.9.2", "tslib": "^2.8.1" }, "peerDependencies": { "@babel/runtime": "^7.23.2" } }, "sha512-CeqjNyblDxXR+9okyxMFPzctYXD9W9a0o7LMj9JN6BhzUySFH1gioua8HecKmtQVgCrqv+bBgjCo83p6gj2rjg=="],
 
     "unconfig-core/quansync": ["quansync@1.0.0", "", {}, "sha512-5xZacEEufv3HSTPQuchrvV6soaiACMFnq1H8wkVioctoH3TRha9Sz66lOxRwPK/qZj7HPiSveih9yAyh98gvqA=="],
 

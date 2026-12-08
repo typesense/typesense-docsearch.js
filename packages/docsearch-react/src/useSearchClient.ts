@@ -1,7 +1,7 @@
 import type { SearchResponses } from 'algoliasearch/lite';
 import React from 'react';
 import { SearchClient as TypesenseSearchClient } from 'typesense';
-import { SearchResponseAdapter as TypesenseSearchResponseAdapter } from 'typesense-instantsearch-adapter/lib/SearchResponseAdapter';
+import { SearchResponseAdapter as TypesenseSearchResponseAdapter } from 'typesense-instantsearch-adapter/lib/SearchResponseAdapter.js';
 import type { ConfigurationOptions as TypesenseConfigurationOptions } from 'typesense/lib/Typesense/Configuration';
 import type {
   DocumentSchema,
