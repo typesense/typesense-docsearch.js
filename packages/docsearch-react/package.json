@@ -60,7 +60,7 @@
     "typesense": "3.1.1",
     "typesense-docsearch-core": "5.0.2-4",
     "typesense-docsearch-css": "5.0.2-4",
-    "typesense-instantsearch-adapter": "3.0.0",
+    "typesense-instantsearch-adapter": "3.0.4",
     "zod": "^4.1.8"
   },
   "devDependencies": {

@@ -29,6 +29,9 @@ jobs:
       - name: Build
         run: bun run build
 
+      - name: Import ESM entries in Node
+        run: bun run --filter typesense-docsearch-react test:esm
+
       - name: Typecheck
         run: bun run test:types
 
