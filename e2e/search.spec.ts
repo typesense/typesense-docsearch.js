@@ -288,6 +288,82 @@ test.describe('Search', () => {
   }) => {
     await expect(docSearch.input).not.toHaveAttribute('aria-controls');
   });
+
+  test('Escapes raw HTML in Typesense hits without executing scripts', async ({
+    docSearch,
+    page,
+  }) => {
+    const xssPayload = '<img src=x onerror="window.__docsearchXss = true">';
+
+    // Typesense does not escape HTML inside its highlights, so the response is
+    // rewritten to carry the payload the way an indexed record would.
+    await page.route('**/multi_search*', async (route) => {
+      if (route.request().url().includes('conversation_stream')) {
+        return route.fallback();
+      }
+
+      const response = await route.fetch();
+      const body = (await response.json()) as {
+        results: Array<{
+          grouped_hits: Array<{
+            hits: Array<{
+              document: Record<string, unknown>;
+              highlight: Record<string, unknown>;
+              highlights: Array<Record<string, unknown>>;
+            }>;
+          }>;
+        }>;
+      };
+      const [rawGroup, highlightedGroup] = body.results[0]!.grouped_hits;
+
+      // No highlight: the title comes through the raw-value path.
+      const rawHit = rawGroup!.hits[0]!;
+      rawHit.document['hierarchy.lvl1'] = xssPayload;
+      rawHit.highlight = {};
+      rawHit.highlights = [];
+
+      // Highlighted: the title comes through the highlight path.
+      const highlightedHit = highlightedGroup!.hits[0]!;
+      const highlightedValue = `<mark>Highlighted</mark> ${xssPayload}`;
+      highlightedHit.document['hierarchy.lvl1'] = `Highlighted ${xssPayload}`;
+      highlightedHit.highlight = {
+        'hierarchy.lvl1': {
+          matched_tokens: ['Highlighted'],
+          snippet: highlightedValue,
+          value: highlightedValue,
+        },
+      };
+      highlightedHit.highlights = [
+        {
+          field: 'hierarchy.lvl1',
+          matched_tokens: ['Highlighted'],
+          snippet: highlightedValue,
+          value: highlightedValue,
+        },
+      ];
+
+      await route.fulfill({ response, json: body });
+    });
+
+    await docSearch.typeQueryMatching();
+
+    const titles = docSearch.modal.locator('.DocSearch-Hit-title');
+    const rawTitle = titles.filter({
+      hasText: xssPayload,
+      hasNot: page.locator('mark'),
+    });
+    const highlightedTitle = docSearch.modal.locator('.DocSearch-Hit-title', {
+      has: page.locator('mark', { hasText: 'Highlighted' }),
+    });
+    await expect(rawTitle).toHaveText(xssPayload);
+    await expect(highlightedTitle).toHaveText(`Highlighted ${xssPayload}`);
+    await expect(docSearch.modal.locator('img[src="x"]')).toHaveCount(0);
+
+    const xssExecuted = await page.evaluate(
+      () => (window as unknown as Record<string, unknown>).__docsearchXss
+    );
+    expect(xssExecuted).toBeUndefined();
+  });
 });
 
 test.describe('Recent and Favorites', () => {

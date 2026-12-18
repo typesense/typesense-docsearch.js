@@ -91,3 +91,42 @@ test.describe('Ask AI > Hybrid', () => {
     expect(askAiMock.requests).toHaveLength(1);
   });
 });
+
+test.describe('Ask AI markdown', () => {
+  test('Escapes injected HTML after inline <pre> and <script> tags without executing scripts', async ({
+    docSearch,
+    page,
+  }) => {
+    const payload =
+      'a <pre> <svg/onload="window.__docsearchMarkdownXss = true"> b\n\nc <script> <svg/onload="window.__docsearchMarkdownXss = true"> d';
+
+    // Registered after the fixture's stream mock, so it takes precedence.
+    await page.route('**/multi_search?*conversation_stream=true*', (route) =>
+      route.fulfill({
+        contentType: 'text/event-stream',
+        body: `data: ${JSON.stringify({ conversation_id: 'conv-1', message: payload })}\n\ndata: [DONE]\n\n`,
+      })
+    );
+
+    await docSearch.goto();
+    await docSearch.openModal();
+    await docSearch.goToAskAi();
+
+    const markdown = page.locator('.DocSearch-Markdown-Content').last();
+    await expect(markdown).toContainText(
+      'a <pre> <svg/onload="window.__docsearchMarkdownXss = true"> b'
+    );
+    await expect(markdown).toContainText(
+      'c <script> <svg/onload="window.__docsearchMarkdownXss = true"> d'
+    );
+    await expect(markdown.locator('svg')).toHaveCount(0);
+    await expect(markdown.locator('script')).toHaveCount(0);
+    await expect(markdown.locator('pre')).toHaveCount(0);
+
+    const xssExecuted = await page.evaluate(
+      () =>
+        (window as unknown as Record<string, unknown>).__docsearchMarkdownXss
+    );
+    expect(xssExecuted).toBeUndefined();
+  });
+});

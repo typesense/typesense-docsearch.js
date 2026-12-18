@@ -1,6 +1,7 @@
-import { type JSX, createElement } from 'react';
+import { type JSX, type ReactNode, createElement } from 'react';
 
 import type { DocSearchHit, StoredDocSearchHit } from './types';
+import { decodeHtmlEntities } from './utils/decodeHtmlEntities';
 
 type HierarchyLevel =
   | 'lvl0'
@@ -81,6 +82,49 @@ function getSnippetValue(hit: SnippetHit, attribute: SnippetAttribute): string {
   return snippet[attribute]?.value ?? snippet.hierarchy?.[level]?.value ?? '';
 }
 
+const HIGHLIGHT_PRE_TAG = '<mark>';
+const HIGHLIGHT_POST_TAG = '</mark>';
+
+// Hit values can hold raw HTML, and Typesense does not escape it inside its
+// highlights. Split on the <mark> pairs first, then decode and render each
+// piece as text, so no markup from the record reaches the DOM.
+function renderSnippetValue(value: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+  let key = 0;
+
+  while (cursor < value.length) {
+    const openIndex = value.indexOf(HIGHLIGHT_PRE_TAG, cursor);
+    if (openIndex === -1) {
+      parts.push(decodeHtmlEntities(value.slice(cursor)));
+      break;
+    }
+
+    const contentStart = openIndex + HIGHLIGHT_PRE_TAG.length;
+    const closeIndex = value.indexOf(HIGHLIGHT_POST_TAG, contentStart);
+    if (closeIndex === -1) {
+      parts.push(decodeHtmlEntities(value.slice(cursor)));
+      break;
+    }
+
+    if (openIndex > cursor) {
+      parts.push(decodeHtmlEntities(value.slice(cursor, openIndex)));
+    }
+
+    parts.push(
+      createElement(
+        'mark',
+        { key: key++ },
+        decodeHtmlEntities(value.slice(contentStart, closeIndex))
+      )
+    );
+
+    cursor = closeIndex + HIGHLIGHT_POST_TAG.length;
+  }
+
+  return parts;
+}
+
 interface SnippetProps<TItem> {
   hit: TItem;
   attribute: SnippetAttribute;
@@ -117,10 +161,5 @@ export function Snippet<TItem extends SnippetHit>({
     displayValue = snippetValue;
   }
 
-  return createElement(tagName, {
-    ...rest,
-    dangerouslySetInnerHTML: {
-      __html: displayValue,
-    },
-  });
+  return createElement(tagName, rest, renderSnippetValue(displayValue));
 }
